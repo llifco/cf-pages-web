@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>樱花爱心动画</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+    }
+    body {
+      min-width: 100vw;
+      min-height: 100vh;
+      overflow: visible;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      touch-action: manipulation;
+      position: relative;
+    }
+    /* 烟花画布，底层 */
+    #fireCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+    /* 底部提示文字 */
+    .tip-text {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #b8a8b8;
+      font-size: 1.6rem;
+      letter-spacing: 4px;
+      opacity: 0;
+      transition: opacity 2s ease;
+      z-index: 1;
+      user-select: none;
+    }
+    /* 用户确认弹窗 */
+    .consent-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      padding: 20px;
+      text-align: center;
+    }
+    .consent-content {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      max-width: 90%;
+      box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3);
+    }
+    .consent-title {
+      color: #ff6b6b;
+      font-size: 1.4em;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+    .consent-text {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      font-size: 0.95em;
+    }
+    .warning-text {
+      color: #e74c3c;
+      font-weight: bold;
+      margin: 10px 0;
+      padding: 8px;
+      background: #fff8f8;
+      border-radius: 8px;
+    }
+    .btn-agree {
+      background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+      color: #d23669;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 30px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1.1em;
+      letter-spacing: 0.5px;
+    }
+    .btn-agree:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+    }
+    /* 动画弹窗样式 */
+    .pop {
+      position: absolute;
+      max-width: 80vw;
+      min-width: 120px;
+      height: auto;
+      padding: 10px 15px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #d23669;
+      font-weight: 500;
+      box-shadow: 0 4px 15px rgba(255, 105, 180, 0.25);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      animation: fadeIn 1s ease-out;
+      user-select: none;
+      text-align: center;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.7) rotate(-10deg);
+      }
+      to {
+        opacity: 0.92;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+    /* 樱花粉色系渐变 */
+    .sakura-1 { background: hsl(356, 94%, 94%); }
+    .sakura-2 { background: hsl(356, 88%, 90%); }
+    .sakura-3 { background: hsl(356, 82%, 86%); }
+    .sakura-4 { background: hsl(356, 76%, 82%); }
+    .sakura-5 { background: hsl(356, 70%, 78%); }
+  </style>
+</head>
+<body>
+  <!-- 烟花画布 -->
+  <canvas id="fireCanvas"></canvas>
+  <!-- 底部提示文字 -->
+  <div class="tip-text" id="tip">轻触屏幕任意位置，放一朵烟花</div>
+  <!-- 用户确认弹窗 -->
+  <div class="consent-modal">
+    <div class="consent-content">
+      <h2 class="consent-title">🌸 樱花爱心动画提示</h2>
+      <p class="consent-text">
+        本动画将显示<strong>精心设计的樱花粉色系弹窗</strong>（5种明暗层次避免单调），​
+        <span style="color:#d23669">如果喜欢请考虑打赏开发者</span>支持持续优化 ❤️
+      </p>
+      <p class="warning-text">
+        ⚠️ 请勿频繁刷新页面
+        大量请求可能影响服务器性能
+        （开发者服务器规模很小，​请谅解）
+      </p>
+      <p class="consent-text" style="font-size:0.9em; color:#777">
+        点击【​同意】后动画将开始，​随时可点击屏幕任意位置关闭
+      </p>
+      <button class="btn-agree" id="startBtn">同意并开始动画</button>
+    </div>
+  </div>
+
+  <script>
+    // 樱花粉色系5级渐变
+    const SAKURA_CLASSES = ['sakura-1', 'sakura-2', 'sakura-3', 'sakura-4', 'sakura-5'];
+    let screenW = window.innerWidth;
+    let screenH = window.innerHeight;
+    const allPop = [];
+    const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    // ========== 烟花代码 ==========
+    const canvas = document.getElementById('fireCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let fireworkRunning = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // 粒子类
+    class Particle {
+      constructor(x, y, targetX, targetY, type) {
+        this.x = x;
+        this.y = y;
+        this.startX = x;
+        this.startY = y;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        this.type = type;
+        this.speed = Math.random() * 2.5 + 4;
+        this.angle = Math.atan2(targetY - y, targetX - x);
+        this.alpha = 1;
+        this.dead = false;
+        this.color = this.getColor();
+        this.trail = [];
+      }
+      getColor() {
+        const colors = [
+          { r:255,g:180,b:200 },
+          { r:255,g:210,b:220 },
+          { r:255,g:230,b:235 },
+          { r:255,g:220,b:180 }
+        ];
+        return colors[Math.floor(Math.random()*colors.length)];
+      }
+      update() {
+        if(this.type === 'rocket'){
+          this.trail.push({x:this.x,y:this.y,alpha:this.alpha});
+          if(this.trail.length>10) this.trail.shift();
+          this.x += Math.cos(this.angle)*this.speed;
+          this.y += Math.sin(this.angle)*this.speed;
+          const dist = Math.hypot(this.targetX - this.x, this.targetY - this.y);
+          if(dist < 8){
+            this.explode();
+            this.dead = true;
+          }
+        }else{
+          this.trail.push({x:this.x,y:this.y,alpha:this.alpha});
+          if(this.trail.length>6) this.trail.shift();
+          this.speed *=0.96;
+          this.x += Math.cos(this.angle)*this.speed;
+          this.y += Math.sin(this.angle)*this.speed + 0.12;
+          this.alpha -=0.018;
+          if(this.alpha <=0) this.dead = true;
+        }
+      }
+      draw(){
+        this.trail.forEach(p=>{
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,1.2,0,Math.PI*2);
+          ctx.fillStyle=`rgba(${this.color.r},${this.color.g},${this.color.b},${p.alpha*0.6})`;
+          ctx.fill();
+        })
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,this.type==='rocket'?2:1.6,0,Math.PI*2);
+        ctx.fillStyle=`rgba(${this.color.r},${this.color.g},${this.color.b},${this.alpha})`;
+        ctx.fill();
+      }
+      explode(){
+        let count = 80;
+        if(Math.random()<0.25){
+          // 心形烟花
+          for(let i=0;i<count;i++){
+            const t = i/count * Math.PI*2;
+            const hx = 16*Math.sin(t)**3;
+            const hy = 13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+            const ang = Math.atan2(-hy, hx);
+            const spd = Math.hypot(hx,hy)*0.07;
+            const p = new Particle(this.x,this.y,0,0,'shatter');
+            p.angle = ang;
+            p.speed = spd;
+            particles.push(p);
+          }
+        }else{
+          for(let i=0;i<count;i++){
+            const ang = Math.random()*Math.PI*2;
+            const spd = Math.random()*3+1;
+            const p = new Particle(this.x,this.y,0,0,'shatter');
+            p.angle = ang;
+            p.speed = spd;
+            particles.push(p);
+          }
+        }
+      }
+    }
+    function launchFirework(tx,ty){
+      particles.push(new Particle(canvas.width/2, canvas.height, tx, ty, 'rocket'));
+    }
+    function animateFire(){
+      if(!fireworkRunning) return;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle='rgba(0,0,0,0.07)';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.globalCompositeOperation = 'lighter';
+      for(let i=particles.length-1;i>=0;i--){
+        particles[i].update();
+        particles[i].draw();
+        if(particles[i].dead) particles.splice(i,1);
+      }
+      requestAnimationFrame(animateFire);
+    }
+    // 自动烟花定时器
+    let autoFireTimer;
+    function startAutoFire(){
+      autoFireTimer = setInterval(()=>{
+        const x = Math.random()*canvas.width*0.6 + canvas.width*0.2;
+        const y = Math.random()*canvas.height*0.35 + canvas.height*0.12;
+        launchFirework(x,y);
+      }, 1200);
+    }
+    function stopAutoFire(){
+      clearInterval(autoFireTimer);
+    }
+    // 点击屏幕放烟花
+    canvas.addEventListener('click',(e)=>{
+      if(!fireworkRunning) return;
+      launchFirework(e.clientX, e.clientY);
+    })
+    canvas.addEventListener('touchstart',(e)=>{
+      if(!fireworkRunning) return;
+      e.preventDefault();
+      const t = e.touches[0];
+      launchFirework(t.clientX, t.clientY);
+    })
+
+    // ========== 爱心弹窗逻辑 ==========
+    function createPop(x, y, text = null) {
+      const div = document.createElement('div');
+      div.className = 'pop ' + SAKURA_CLASSES[Math.floor(Math.random() * SAKURA_CLASSES.length)];
+      if (IS_MOBILE) {
+        div.style.fontSize = '12px';
+        div.style.padding = '8px 12px';
+      }
+      div.style.left = `${x}px`;
+      div.style.top = `${y}px`;
+      div.innerText = text || [
+        "多喝水利", "好好爱自己", "好好吃饭", "保持好心情",
+        "我想你了", "顺顺利利", "别熬夜", "天凉了多穿衣服"
+      ][Math.floor(Math.random() * 8)];
+      document.body.appendChild(div);
+      return div;
+    }
+    function getHeartPoints(n) {
+      const arr = [];
+      const scale = IS_MOBILE ? 10 : 15;
+      const offsetX = IS_MOBILE ? 30 : 50;
+      const offsetY = IS_MOBILE ? 60 : 80;
+      for (let i = 0; i < n; i++) {
+        const t = i / n * 2 * Math.PI;
+        const x = 16 * Math.sin(t) ** 3;
+        const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+        const sx = screenW / 2 + x * scale - offsetX;
+        const sy = screenH / 2 - y * scale - offsetY;
+        arr.push([sx, sy]);
+      }
+      return arr;
+    }
+    async function runAnimation() {
+      const points = getHeartPoints(100);
+      for (let i = 0; i < points.length; i++) {
+        const [x, y] = points[i];
+        const txt = (i === points.length - 1) ? "充实自己" : null;
+        const p = createPop(x, y, txt);
+        allPop.push(p);
+        await new Promise(res => setTimeout(res, 150));
+      }
+      await new Promise(res => setTimeout(res, 3000));
+      const cols = Math.floor(screenW / (IS_MOBILE ? 110 : 130));
+      const rows = Math.floor(screenH / (IS_MOBILE ? 45 : 50));
+      const total = cols * rows + (IS_MOBILE ? 20 : 30);
+      for (let i = 0; i < total; i++) {
+        const rx = Math.floor(Math.random() * (screenW + 200)) - 100;
+        const ry = Math.floor(Math.random() * (screenH + 100)) - 50;
+        const p = createPop(rx, ry);
+        allPop.push(p);
+        await new Promise(res => setTimeout(res, 30));
+      }
+      await new Promise(res => setTimeout(res, 20000));
+      while (allPop.length > 0) {
+        const item = allPop.pop();
+        item.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+        item.style.opacity = '0';
+        item.style.transform = 'scale(0.8)';
+        await new Promise(res => setTimeout(res, 40));
+        item.remove();
+      }
+    }
+
+    // ========== 启动入口 ==========
+    document.getElementById('startBtn').addEventListener('click', () => {
+      document.querySelector('.consent-modal').remove();
+      // 显示底部提示文字
+      const tip = document.getElementById('tip');
+      tip.style.opacity = 0.7;
+      setTimeout(()=>{
+        tip.style.opacity = 0.2;
+      },12000);
+
+      // 启动烟花
+      fireworkRunning = true;
+      animateFire();
+      startAutoFire();
+      // 先发射第一朵开场烟花
+      launchFirework(canvas.width/2, canvas.height*0.28);
+
+      // 爱心弹窗动画
+      runAnimation();
+
+      // 延后绑定全局点击关闭，避免本次点击直接关闭
+      setTimeout(()=>{
+        const closeHandler = (e) => {
+          stopAutoFire();
+          fireworkRunning = false;
+          allPop.forEach(p => {
+            p.style.transition = 'opacity 0.5s ease';
+            p.style.opacity = '0';
+          });
+          setTimeout(() => {
+            allPop.forEach(p => p.remove());
+            document.removeEventListener('click', closeHandler);
+          }, 500);
+        };
+        document.addEventListener('click', closeHandler);
+      }, 200);
+    });
+    window.addEventListener('resize', () => {
+      screenW = window.innerWidth;
+      screenH = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
