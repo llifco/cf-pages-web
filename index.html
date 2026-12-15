@@ -32,6 +32,30 @@
       z-index: 0;
       pointer-events: none;
     }
+    /* 2027春节倒计时（透明背景层） */
+    .festival-countdown {
+      position: fixed;
+      top: 80px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-family: system-ui, sans-serif;
+      font-size: clamp(14px, 4vw, 22px);
+      color: rgba(255, 255, 255, 0.78);
+      background: transparent;
+      line-height: 1.6;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.85;
+      z-index: 0;
+    }
+    .festival-countdown .time-box {
+      font-size: clamp(18px, 5.2vw, 30px);
+      font-weight: bold;
+      color: rgba(255, 76, 76, 0.9);
+      margin: 16px 0;
+    }
     /* 底部提示文字 */
     .tip-text {
       position: fixed;
@@ -153,6 +177,11 @@
   </style>
 </head>
 <body>
+  <!-- 2027春节倒计时（透明背景层） -->
+  <div class="festival-countdown" aria-hidden="true">
+    <div>📅 当前时间：<span id="nowTime"></span></div>
+    <div class="time-box">🧨 距离2027春节：<span id="count"></span></div>
+  </div>
   <!-- 烟花画布 -->
   <canvas id="fireCanvas"></canvas>
   <!-- 底部提示文字 -->
@@ -437,6 +466,31 @@
       // 爱心弹窗动画
       runAnimation();
     });
+    // ========== 2027春节倒计时 ==========
+    (function initFestivalCountdown() {
+      const timeDom = document.getElementById('nowTime');
+      const countDom = document.getElementById('count');
+      // 2027年春节：公历 2027-02-06 00:00:00（本地时间）
+      const springFestival = new Date(2027, 1, 6, 0, 0, 0);
+      function updateFestival() {
+        const now = new Date();
+        if (timeDom) timeDom.innerText = now.toLocaleString('zh-CN');
+        if (!countDom) return;
+        const diff = springFestival.getTime() - now.getTime();
+        if (diff <= 0) {
+          countDom.innerText = '🎉 2027春节已到！';
+          return;
+        }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        countDom.innerText = `${d}天 ${h}时 ${m}分 ${s}秒`;
+      }
+      updateFestival();
+      setInterval(updateFestival, 1000);
+    })();
+
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) stopAutoFire();
       else if (fireworkRunning && !REDUCE_MOTION) startAutoFire();
