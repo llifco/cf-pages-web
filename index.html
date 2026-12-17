@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>樱花爱心动画</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
+  <!-- 提前检测分享链接，避免底部栏闪现 -->
+  <script>
+    try {
+      if (location.hash.slice(1).trim().length > 0) {
+        document.documentElement.classList.add('share-entry-pre');
+      }
+    } catch (e) {}
+  </script>
   <style>
     * {
       margin: 0;
@@ -21,6 +29,7 @@
       font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
       touch-action: manipulation;
       position: relative;
+      padding-bottom: 100px;
     }
     /* 烟花画布，底层 */
     #fireCanvas {
@@ -32,7 +41,7 @@
       z-index: 0;
       pointer-events: none;
     }
-    /* 2027春节倒计时（透明背景层） */
+    /* 2027春节倒计时 - 背景水印，低透明度 */
     .festival-countdown {
       position: fixed;
       top: 80px;
@@ -41,25 +50,25 @@
       text-align: center;
       font-family: system-ui, sans-serif;
       font-size: clamp(14px, 4vw, 22px);
-      color: rgba(255, 255, 255, 0.78);
+      color: rgba(255, 255, 255, 0.35);
       background: transparent;
       line-height: 1.6;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.2);
       pointer-events: none;
       user-select: none;
-      opacity: 0.85;
+      opacity: 0.35;
       z-index: 0;
     }
     .festival-countdown .time-box {
       font-size: clamp(18px, 5.2vw, 30px);
       font-weight: bold;
-      color: rgba(255, 76, 76, 0.9);
+      color: rgba(255, 76, 76, 0.35);
       margin: 16px 0;
     }
     /* 底部提示文字 */
     .tip-text {
       position: fixed;
-      bottom: 80px;
+      bottom: 120px;
       left: 50%;
       transform: translateX(-50%);
       color: #b8a8b8;
@@ -72,6 +81,47 @@
       pointer-events: none;
       white-space: nowrap;
     }
+
+    /* =========================================================
+       左上角：返回首页 / 重置按钮
+       ========================================================= */
+    .reset-home-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10003;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      color: rgba(255,255,255,0.92);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(140deg, rgba(255,255,255,0.20), rgba(255,255,255,0.07));
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255,255,255,0.24);
+      box-shadow:
+        0 8px 24px rgba(0,0,0,0.30),
+        inset 0 1px 0 rgba(255,255,255,0.36);
+      transition: all .28s cubic-bezier(.34,1.56,.64,1);
+    }
+    .reset-home-btn:hover {
+      background: rgba(255,154,158,0.24);
+      border-color: rgba(255,154,158,0.55);
+      box-shadow: 0 10px 26px rgba(255,105,180,0.35), inset 0 1px 0 rgba(255,255,255,0.45);
+      transform: translateY(-1px);
+    }
+    .reset-home-btn:active {
+      transform: scale(.94);
+    }
+
     /* 用户确认弹窗 */
     .consent-modal {
       position: fixed;
@@ -131,7 +181,8 @@
       transform: translateY(-2px);
       box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
     }
-    /* 动画弹窗样式 */
+
+    /* 动画弹窗，取消边界限制，允许超出视口，不会压扁爱心 */
     .pop {
       position: fixed;
       max-width: 80vw;
@@ -165,6 +216,30 @@
         transform: scale(1) rotate(0deg);
       }
     }
+    /* 居中最终名字卡片 */
+    .final-name-card{
+      position: fixed;
+      top: 50%;
+      left:50%;
+      transform: translate(-50%,-50%) scale(0.7);
+      padding:30px 40px;
+      border-radius:20px;
+      font-size: clamp(24px,6vw,36px);
+      font-weight:bold;
+      color:#d23669;
+      background:hsl(356,94%,94%);
+      box-shadow:0 6px 24px rgba(255,105,180,0.35);
+      border:1px solid rgba(255,255,255,0.4);
+      opacity:0;
+      transition: all 0.7s ease;
+      z-index: 10;
+      pointer-events:none;
+      user-select:none;
+    }
+    .final-name-card.show{
+      opacity:0.95;
+      transform: translate(-50%,-50%) scale(1);
+    }
     /* 樱花粉色系渐变 */
     .sakura-1 { background: hsl(356, 94%, 94%); }
     .sakura-2 { background: hsl(356, 88%, 90%); }
@@ -173,43 +248,673 @@
     .sakura-5 { background: hsl(356, 70%, 78%); }
     @media (prefers-reduced-motion: reduce) {
       .pop { animation: none; }
+      .final-name-card{transition:none;}
+    }
+
+    /* =========================================================
+       ✨ 液态玻璃 胶囊底部导航
+       ========================================================= */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: nowrap;
+      width: max-content;
+      max-width: calc(100vw - 20px);
+      gap: 6px;
+      padding: 8px;
+      z-index: 10001; /* 高于确认弹窗，重置后依然可点 */
+      border-radius: 999px;
+      white-space: nowrap;
+      background: linear-gradient(140deg, rgba(255,255,255,0.20), rgba(255,255,255,0.06));
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow:
+        0 14px 44px rgba(0,0,0,0.42),
+        0 0 0 1px rgba(255,255,255,0.05),
+        inset 0 1px 0 rgba(255,255,255,0.38),
+        inset 0 -1px 0 rgba(255,255,255,0.08);
+      transition:
+        transform .48s cubic-bezier(.22,.61,.36,1),
+        opacity .42s ease,
+        box-shadow .4s ease;
+    }
+    /* 分享链接进入：直接不显示底部栏 */
+    html.share-entry-pre .bottom-nav {
+      display: none !important;
+    }
+    /* 下滑隐藏状态 */
+    .bottom-nav.nav-hidden {
+      transform: translate(-50%, 150px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    /* 顶部高光弧 */
+    .bottom-nav::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,0.28), transparent 62%);
+      pointer-events: none;
+    }
+    .nav-item {
+      position: relative;
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      white-space: nowrap;
+      gap: 6px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      color: rgba(255,255,255,0.68);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: color .35s ease, background .35s ease,
+                  box-shadow .35s ease, transform .35s cubic-bezier(.34,1.56,.64,1);
+    }
+    .nav-item .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: transform .4s cubic-bezier(.34,1.56,.64,1),
+                  filter .4s ease;
+      filter: grayscale(.25) brightness(1.05);
+    }
+    .nav-item .nav-label {
+      display: inline-block;
+      white-space: nowrap;
+      line-height: 1;
+      writing-mode: horizontal-tb;
+    }
+    .nav-item:hover {
+      color: rgba(255,255,255,0.95);
+      background: rgba(255,255,255,0.10);
+    }
+    .nav-item:active {
+      transform: scale(0.95);
+    }
+    .nav-item.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(255,154,158,0.92), rgba(255,105,180,0.74));
+      box-shadow:
+        0 8px 24px rgba(255,105,180,0.45),
+        inset 0 1px 0 rgba(255,255,255,0.55),
+        inset 0 -1px 0 rgba(0,0,0,0.08);
+      text-shadow: 0 1px 6px rgba(180,20,90,0.35);
+    }
+    .nav-item.active .nav-icon {
+      transform: scale(1.16) translateY(-1px);
+      filter: grayscale(0) drop-shadow(0 2px 6px rgba(255,255,255,0.5));
+    }
+    @media (max-width: 380px) {
+      .bottom-nav { bottom: 18px; padding: 6px; gap: 4px; }
+      .nav-item { padding: 10px 15px; font-size: 13px; gap: 5px; }
+      .nav-item .nav-icon { font-size: 16px; }
+      .reset-home-btn { top: 12px; left: 12px; padding: 8px 12px; font-size: 12px; }
+    }
+
+    /* =========================================================
+       页面容器
+       ========================================================= */
+    .page{
+      display:none;
+      width:100%;
+      height:calc(100vh - 70px);
+      overflow:auto;
+      position:relative;
+      z-index:10;
+      -webkit-overflow-scrolling: touch;
+    }
+    .page.active{
+      display:block;
+      animation: pageIn .5s cubic-bezier(.22,.61,.36,1) both;
+    }
+    @keyframes pageIn{
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* =========================================================
+       🎁 祝福分享页（美化版）
+       ========================================================= */
+    .share-page-wrap{
+      position: relative;
+      min-height: 100%;
+      padding: 46px 18px 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .share-page-wrap::before{
+      content:'';
+      position:absolute;
+      top:-140px; left:50%;
+      transform: translateX(-50%);
+      width: 460px; height: 460px;
+      background: radial-gradient(circle, rgba(255,154,158,.22), transparent 68%);
+      border-radius:50%;
+      pointer-events:none;
+    }
+    .share-page-wrap::after{
+      content:'';
+      position:absolute;
+      bottom:-160px; right:-80px;
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, rgba(150,130,255,.20), transparent 68%);
+      border-radius:50%;
+      pointer-events:none;
+    }
+
+    /* 飘落樱花花瓣 */
+    .petals{
+      position:absolute;
+      inset:0;
+      overflow:hidden;
+      pointer-events:none;
+      z-index:0;
+    }
+    .petal{
+      position:absolute;
+      top:-8%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50% 0 50% 0;
+      background: radial-gradient(circle at 32% 32%, #ffe3ec, #ff9a9e 70%, #ff7aa2);
+      opacity: .5;
+      filter: blur(.2px);
+      animation: petalFall var(--dur, 13s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes petalFall{
+      0%   { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+      12%  { opacity: .55; }
+      100% { transform: translate3d(var(--dx, 50px), 112vh, 0) rotate(560deg); opacity: 0; }
+    }
+
+    /* 主卡片 */
+    .share-card{
+      position: relative;
+      width: min(560px, 100%);
+      padding: 34px 26px 30px;
+      border-radius: 26px;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(255,255,255,0.17), rgba(255,255,255,0.045));
+      backdrop-filter: blur(26px) saturate(170%);
+      -webkit-backdrop-filter: blur(26px) saturate(170%);
+      border: 1px solid rgba(255,255,255,0.20);
+      box-shadow:
+        0 26px 70px rgba(0,0,0,0.48),
+        inset 0 1px 0 rgba(255,255,255,0.30),
+        inset 0 -1px 0 rgba(255,255,255,0.06);
+      overflow: hidden;
+      z-index: 2;
+      animation: cardIn .75s cubic-bezier(.22,.61,.36,1) both .06s;
+    }
+    @keyframes cardIn{
+      from { opacity: 0; transform: translateY(26px) scale(.96); }
+      to   { opacity: 1; transform: none; }
+    }
+    .share-card > *{ position: relative; z-index: 1; }
+    .share-card::before{
+      content:'';
+      position:absolute;
+      top:-70px; left:-50px;
+      width:190px; height:190px;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(255,154,158,.40), transparent 70%);
+      z-index:0;
+    }
+    .share-card::after{
+      content:'';
+      position:absolute;
+      bottom:-80px; right:-60px;
+      width:220px; height:220px;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(168,140,255,.32), transparent 70%);
+      z-index:0;
+    }
+
+    .share-badge{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 1.6px;
+      color: #ffd6e0;
+      background: rgba(255,154,158,0.16);
+      border: 1px solid rgba(255,154,158,0.38);
+      box-shadow: 0 0 20px rgba(255,154,158,0.22), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    .share-title{
+      margin: 16px 0 10px;
+      font-size: clamp(20px, 5.6vw, 28px);
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      background: linear-gradient(120deg, #ffe6ee, #ff9a9e 42%, #c9a7ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 3px 10px rgba(255,105,180,0.35));
+    }
+    .share-sub{
+      color: rgba(255,255,255,0.55);
+      font-size: 13px;
+      line-height: 1.8;
+      letter-spacing: .6px;
+      margin-bottom: 4px;
+    }
+
+    .input-row{
+      display: flex;
+      gap: 10px;
+      margin: 24px 0 14px;
+    }
+    .share-card input{
+      flex: 1;
+      min-width: 0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(0,0,0,0.24);
+      color: #fff;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: all .3s ease;
+    }
+    .share-card input::placeholder{
+      color: rgba(255,255,255,0.32);
+      letter-spacing: .5px;
+    }
+    .share-card input:focus{
+      border-color: rgba(255,154,158,0.75);
+      background: rgba(0,0,0,0.34);
+      box-shadow: 0 0 0 4px rgba(255,154,158,0.13), 0 0 22px rgba(255,154,158,0.20);
+    }
+
+    .btn-icon{
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: #ffd6e0;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      letter-spacing: .5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all .28s cubic-bezier(.34,1.56,.64,1);
+    }
+    .btn-icon:hover{
+      background: rgba(255,154,158,0.22);
+      border-color: rgba(255,154,158,0.55);
+      box-shadow: 0 6px 18px rgba(255,154,158,0.28);
+      transform: translateY(-2px);
+    }
+    .btn-icon:active{ transform: scale(.95); }
+
+    .btn-main{
+      position: relative;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      color: #5b1030;
+      background: linear-gradient(135deg, #ffe3ec, #ff9a9e 45%, #ff6bb5);
+      box-shadow:
+        0 12px 28px rgba(255,105,180,0.40),
+        inset 0 1px 0 rgba(255,255,255,0.65);
+      transition: all .32s cubic-bezier(.34,1.56,.64,1);
+      overflow: hidden;
+    }
+    .btn-main::after{
+      content:'';
+      position:absolute;
+      top:0; left:-120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,0.65), transparent);
+      transform: skewX(-20deg);
+      animation: shine 4.2s ease-in-out infinite;
+    }
+    @keyframes shine{
+      0%, 62% { left: -120%; }
+      88%, 100% { left: 140%; }
+    }
+    .btn-main:hover{
+      transform: translateY(-3px);
+      box-shadow:
+        0 18px 38px rgba(255,105,180,0.52),
+        inset 0 1px 0 rgba(255,255,255,0.75);
+    }
+    .btn-main:active{ transform: translateY(-1px) scale(.985); }
+
+    .result-box{
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all .5s cubic-bezier(.22,.61,.36,1);
+    }
+    .result-box.show{
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+    .btn-copy{
+      padding: 0 22px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #fff;
+      background: linear-gradient(135deg, #b892ff, #7c6cff);
+      box-shadow: 0 10px 24px rgba(124,108,255,0.42), inset 0 1px 0 rgba(255,255,255,0.4);
+      transition: all .28s cubic-bezier(.34,1.56,.64,1);
+      flex-shrink: 0;
+    }
+    .btn-copy:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px rgba(124,108,255,0.55), inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+    .btn-copy:active{ transform: scale(.96); }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 120px;
+      transform: translate(-50%, 18px) scale(.96);
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 14px;
+      letter-spacing: .6px;
+      color: #fff;
+      white-space: nowrap;
+      max-width: 86vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: linear-gradient(135deg, rgba(255,154,158,.96), rgba(255,105,180,.92));
+      box-shadow: 0 14px 34px rgba(255,105,180,.46), inset 0 1px 0 rgba(255,255,255,.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all .38s cubic-bezier(.34,1.56,.64,1);
+      z-index: 10002;
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .toast.warn{
+      background: linear-gradient(135deg, rgba(255,201,120,.96), rgba(255,150,60,.92));
+      box-shadow: 0 14px 34px rgba(255,150,60,.46), inset 0 1px 0 rgba(255,255,255,.45);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .page.active, .share-card, .petal, .btn-main::after { animation: none; }
+      .bottom-nav { transition: none; }
     }
   </style>
 </head>
 <body>
-  <!-- 2027春节倒计时（透明背景层） -->
-  <div class="festival-countdown" aria-hidden="true">
-    <div>📅 当前时间：<span id="nowTime"></span></div>
-    <div class="time-box">🧨 距离2027春节：<span id="count"></span></div>
+  <!-- 左上角：返回首页 / 重置 -->
+  <button class="reset-home-btn" id="resetHomeBtn" type="button">↺ 返回首页</button>
+
+  <!-- 最终居中名字卡片 -->
+  <div class="final-name-card" id="finalCard"></div>
+
+  <!-- 页面容器 1：烟花动画页 -->
+  <div class="page active" id="page-fire">
+    <div class="festival-countdown" aria-hidden="true">
+      <div>📅 当前时间：<span id="nowTime"></span></div>
+      <div class="time-box">🧨 距离2027春节：<span id="count"></span></div>
+    </div>
+    <canvas id="fireCanvas"></canvas>
+    <div class="tip-text" id="tip">轻触屏幕任意位置，放一朵烟花</div>
+
+    <div class="consent-modal" role="dialog" aria-modal="true">
+      <div class="consent-content">
+        <h2 class="consent-title">🌸 樱花爱心动画提示</h2>
+        <p class="consent-text">
+          本动画将显示<strong>精心设计的樱花粉色系弹窗</strong>（5 种明暗层次避免单调），
+          <span style="color:#d23669">如果喜欢请考虑打赏开发者</span>支持持续优化 ❤️
+        </p>
+        <p class="warning-text">
+          ⚠️ 请勿频繁刷新页面
+          大量请求可能影响服务器性能
+          （开发者服务器规模很小，请谅解）
+        </p>
+        <p class="consent-text" style="font-size:0.9em; color:#777">
+          点击【同意】后动画将开始，之后轻触屏幕任意位置可以放一朵烟花
+        </p>
+        <button class="btn-agree" id="startBtn">同意并开始动画</button>
+      </div>
+    </div>
   </div>
-  <!-- 烟花画布 -->
-  <canvas id="fireCanvas"></canvas>
-  <!-- 底部提示文字 -->
-  <div class="tip-text" id="tip">轻触屏幕任意位置，放一朵烟花</div>
-  <!-- 用户确认弹窗 -->
-  <div class="consent-modal" role="dialog" aria-modal="true">
-    <div class="consent-content">
-      <h2 class="consent-title">🌸 樱花爱心动画提示</h2>
-      <p class="consent-text">
-        本动画将显示<strong>精心设计的樱花粉色系弹窗</strong>（5 种明暗层次避免单调），
-        <span style="color:#d23669">如果喜欢请考虑打赏开发者</span>支持持续优化 ❤️
-      </p>
-      <p class="warning-text">
-        ⚠️ 请勿频繁刷新页面
-        大量请求可能影响服务器性能
-        （开发者服务器规模很小，请谅解）
-      </p>
-      <p class="consent-text" style="font-size:0.9em; color:#777">
-        点击【同意】后动画将开始，之后轻触屏幕任意位置可以放一朵烟花
-      </p>
-      <button class="btn-agree" id="startBtn">同意并开始动画</button>
+
+  <!-- 页面容器2：祝福分享页面 -->
+  <div class="page" id="page-share">
+    <div class="share-page-wrap">
+      <div class="petals" aria-hidden="true">
+        <span class="petal" style="left:6%;  --dur:12s; --delay:0s;   --dx:70px;"></span>
+        <span class="petal" style="left:22%; --dur:15s; --delay:2.2s; --dx:-40px;"></span>
+        <span class="petal" style="left:40%; --dur:11s; --delay:4.5s; --dx:60px;"></span>
+        <span class="petal" style="left:58%; --dur:14s; --delay:1.2s; --dx:-70px;"></span>
+        <span class="petal" style="left:76%; --dur:13s; --delay:3.4s; --dx:50px;"></span>
+        <span class="petal" style="left:90%; --dur:16s; --delay:5.6s; --dx:-55px;"></span>
+      </div>
+
+      <div class="share-card" id="createPage">
+        <div class="share-badge">🎁 祝福分享生成器</div>
+        <h2 class="share-title">生成你的专属祝福链接</h2>
+        <p class="share-sub">输入名字或一句祝福，一键生成可分享的专属链接</p>
+
+        <div class="input-row">
+          <input id="nameInput" placeholder="输入名字或祝福语…">
+          <button class="btn-icon" onclick="randomBless()" title="随机祝福">🎲<span>随机</span></button>
+        </div>
+
+        <button class="btn-main" onclick="makeLink()">✨ 生成链接</button>
+
+        <div class="result-box" id="resultBox">
+          <input id="result" readonly placeholder="生成后的链接会出现在这里">
+          <button class="btn-copy" onclick="copyLink()">复制</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部悬浮液态玻璃导航胶囊 -->
+  <div class="bottom-nav" id="bottomNav">
+    <div class="nav-item active" data-page="page-fire">
+      <span class="nav-icon">🎆</span>
+      <span class="nav-label">烟花</span>
+    </div>
+    <div class="nav-item" data-page="page-share">
+      <span class="nav-icon">🎁</span>
+      <span class="nav-label">祝福分享</span>
     </div>
   </div>
 
   <script>
-    // 樱花粉色系5级渐变
+    // ========== 元素引用 ==========
+    const bottomNav = document.getElementById('bottomNav');
+    const resetHomeBtn = document.getElementById('resetHomeBtn');
+    const consentModal = document.querySelector('.consent-modal');
+    const tipEl = document.getElementById('tip');
+    const finalCardEl = document.getElementById('finalCard');
+
+    // ========== 分享链接识别 ==========
+    const hashRaw = location.hash.slice(1);
+    const IS_FROM_SHARE = hashRaw.trim().length > 0;
+    if (IS_FROM_SHARE) {
+      document.documentElement.classList.add('share-entry-pre');
+      document.body.classList.add('share-entry');
+    }
+
+    // ========== 底部页面切换逻辑 ==========
+    const navItems = document.querySelectorAll('.nav-item');
+    const pages = document.querySelectorAll('.page');
+    navItems.forEach(item => {
+      item.onclick = function () {
+        switchPage(this.dataset.page);
+      };
+    });
+
+    function switchPage(targetPageId) {
+      navItems.forEach(nav => {
+        nav.classList.toggle('active', nav.dataset.page === targetPageId);
+      });
+      pages.forEach(p => {
+        p.classList.toggle('active', p.id === targetPageId);
+      });
+      const target = document.getElementById(targetPageId);
+      if (target) {
+        target.style.animation = 'none';
+        void target.offsetWidth;
+        target.style.animation = '';
+      }
+    }
+
+    // ========== 轻提示 Toast ==========
+    let toastTimer = null;
+    function showToast(msg, type = 'ok') {
+      let el = document.getElementById('toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'toast';
+        el.className = 'toast';
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.classList.toggle('warn', type === 'warn');
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // ========== 编码解码 ==========
+    function encodeData(text) {
+      return btoa(unescape(encodeURIComponent(text)))
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+    }
+    function decodeData(text) {
+      text = text.replace(/-/g, "+").replace(/_/g, "/");
+      while (text.length % 4) text += "=";
+      return decodeURIComponent(escape(atob(text)));
+    }
+
+    function makeLink() {
+      const name = document.getElementById("nameInput").value.trim();
+      if (!name) {
+        showToast("请先输入名字或祝福语哦～", "warn");
+        return;
+      }
+      const code = encodeData(name);
+      const link = `https://llifco.hkysoios.xyz/#${code}`;
+      document.getElementById("result").value = link;
+      document.getElementById("resultBox").classList.add("show");
+      showToast("链接生成成功，快去分享吧 ✨");
+    }
+    function copyLink() {
+      const val = document.getElementById('result').value;
+      if (!val) {
+        showToast("还没有生成链接哦～", "warn");
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val)
+          .then(() => showToast("链接已复制，可以发给别人了！"))
+          .catch(() => fallbackCopy(val));
+      } else {
+        fallbackCopy(val);
+      }
+    }
+    function fallbackCopy(val) {
+      const ta = document.createElement('textarea');
+      ta.value = val;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast("链接已复制，可以发给别人了！");
+      } catch (e) {
+        showToast("复制失败，请手动长按复制", "warn");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // 加载祝福语
+    let blessList = [];
+    async function loadBlessTxt() {
+      try {
+        const res = await fetch("bless.txt");
+        if (!res.ok) throw new Error("文件读取失败");
+        const txt = await res.text();
+        blessList = txt.split(/\r?\n/).filter(line => line.trim() !== '');
+      } catch (err) {
+        showToast("祝福语文件加载失败，已启用内置祝福语", "warn");
+        console.error("读取bless.txt失败", err);
+        blessList = ["万事顺意", "平安喜乐", "岁岁无忧", "所愿皆所得"];
+      }
+    }
+    function randomBless() {
+      if (blessList.length === 0) {
+        showToast("祝福语列表加载失败", "warn");
+        return;
+      }
+      const randomIdx = Math.floor(Math.random() * blessList.length);
+      document.getElementById("nameInput").value = blessList[randomIdx];
+    }
+    loadBlessTxt();
+
+    // 读取 hash 展示文本
+    let finalShowText = "天天开心";
+    if (hashRaw) {
+      try {
+        finalShowText = decodeData(hashRaw);
+      } catch (e) {
+        finalShowText = "天天开心";
+      }
+    }
+
+    // ========== 樱花爱心弹窗动画 ==========
     const SAKURA_CLASSES = ['sakura-1', 'sakura-2', 'sakura-3', 'sakura-4', 'sakura-5'];
-    // 烟花调色板（rgb 分量）：樱花粉、天空蓝、紫、金、薄荷绿、青、橙、红、星白
     const PALETTES = [
       [[255, 158, 203], [255, 209, 227], [255, 92, 154]],
       [[158, 200, 255], [201, 226, 255], [92, 168, 255]],
@@ -233,6 +938,7 @@
     const ctx = canvas.getContext('2d');
     let particles = [];
     let fireworkRunning = false;
+    let rafId = null;
 
     function resizeCanvas() {
       screenW = window.innerWidth;
@@ -247,7 +953,6 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // 粒子类
     class Particle {
       constructor(x, y, targetX, targetY, type, palette) {
         this.x = x;
@@ -304,7 +1009,6 @@
       explode() {
         const isHeart = Math.random() < 0.25;
         const count = 80;
-        // 心形烟花固定樱花粉，普通烟花随机多色
         const palette = isHeart ? PALETTES[0] : PALETTES[(Math.random() * PALETTES.length) | 0];
         for (let i = 0; i < count; i++) {
           const p = new Particle(this.x, this.y, 0, 0, 'shatter', palette);
@@ -336,9 +1040,9 @@
         particles[i].draw();
         if (particles[i].dead) particles.splice(i, 1);
       }
-      requestAnimationFrame(animateFire);
+      rafId = requestAnimationFrame(animateFire);
     }
-    // 自动烟花定时器
+
     let autoFireTimer = null;
     function startAutoFire() {
       stopAutoFire();
@@ -355,16 +1059,27 @@
         autoFireTimer = null;
       }
     }
-    // 点击/触摸屏幕放烟花（不再有点击关闭，也没有关闭按钮）
-    function isInsideModal(target) {
-      return !!(target && target.closest && target.closest('.consent-modal'));
+
+    // ========== 点击/触摸放烟花 ==========
+    function isInteractiveTarget(target) {
+      if (!target || !target.closest) return false;
+      return !!target.closest(
+        '.consent-modal, .bottom-nav, .reset-home-btn, button, input, .share-card'
+      );
     }
+    function isSharePageActive() {
+      return document.getElementById('page-share').classList.contains('active');
+    }
+
     window.addEventListener('click', (e) => {
-      if (!fireworkRunning || isInsideModal(e.target)) return;
+      if (!fireworkRunning || isInteractiveTarget(e.target)) return;
+      if (isSharePageActive()) return;
       launchFirework(e.clientX, e.clientY);
     });
+
     window.addEventListener('touchstart', (e) => {
-      if (!fireworkRunning || isInsideModal(e.target)) return;
+      if (!fireworkRunning || isInteractiveTarget(e.target)) return;
+      if (isSharePageActive()) return;
       const t = e.touches[0];
       if (!t) return;
       launchFirework(t.clientX, t.clientY);
@@ -384,12 +1099,8 @@
         "我想你了", "顺顺利利", "别熬夜", "天凉了多穿衣服"
       ][Math.floor(Math.random() * 8)];
       document.body.appendChild(div);
-      const w = div.offsetWidth;
-      const h = div.offsetHeight;
-      const left = Math.min(Math.max(x, 8), Math.max(8, screenW - w - 8));
-      const top = Math.min(Math.max(y, 8), Math.max(8, screenH - h - 8));
-      div.style.left = left + 'px';
-      div.style.top = top + 'px';
+      div.style.left = x + 'px';
+      div.style.top = y + 'px';
       return div;
     }
     function getHeartPoints(n) {
@@ -407,34 +1118,50 @@
       }
       return arr;
     }
+
     let animationRunning = false;
+    let runToken = 0;
+
     function sleep(ms) {
       return new Promise(res => setTimeout(res, ms));
     }
+
     async function runAnimation() {
       if (animationRunning) return;
       animationRunning = true;
+      const myToken = ++runToken;
+
       const points = getHeartPoints(100);
       const heartDelay = REDUCE_MOTION ? 110 : 70;
       for (let i = 0; i < points.length; i++) {
+        if (myToken !== runToken) return;
         const [x, y] = points[i];
         const txt = (i === points.length - 1) ? "充实自己" : null;
         allPop.push(createPop(x, y, txt));
         await sleep(heartDelay);
       }
+      if (myToken !== runToken) return;
+
       await sleep(2500);
+      if (myToken !== runToken) return;
+
       const cols = Math.floor(screenW / (IS_MOBILE ? 110 : 130));
       const rows = Math.floor(screenH / (IS_MOBILE ? 45 : 50));
       const total = cols * rows + (IS_MOBILE ? 20 : 30);
       for (let i = 0; i < total; i++) {
+        if (myToken !== runToken) return;
         const rx = Math.random() * screenW;
         const ry = Math.random() * screenH;
         allPop.push(createPop(rx, ry));
         await sleep(22);
       }
+      if (myToken !== runToken) return;
+
       await sleep(6000);
-      // 结尾：从后往前逐个淡出（恢复原来的节奏感）
+      if (myToken !== runToken) return;
+
       while (allPop.length > 0) {
+        if (myToken !== runToken) return;
         const item = allPop.pop();
         item.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
         item.style.opacity = '0';
@@ -442,35 +1169,92 @@
         setTimeout(() => item.remove(), 900);
         await sleep(40);
       }
-      await sleep(900);
+
+      await sleep(1200);
+      if (myToken !== runToken) return;
+
+      finalCardEl.innerText = finalShowText;
+      finalCardEl.classList.add("show");
+
+      await sleep(4000);
+      if (myToken !== runToken) return;
+
+      finalCardEl.style.opacity = "0";
+      finalCardEl.style.transform = "translate(-50%,-50%) scale(0.7)";
       animationRunning = false;
     }
 
-    // ========== 启动入口 ==========
+    // ========== 同意并开始动画 ==========
     document.getElementById('startBtn').addEventListener('click', () => {
-      document.querySelector('.consent-modal').remove();
-      // 显示底部提示文字
-      const tip = document.getElementById('tip');
-      tip.style.opacity = 0.7;
+      if (consentModal) consentModal.style.display = 'none';
+
+      // 非分享链接才隐藏底部栏；分享链接本身就没有底部栏
+      if (!IS_FROM_SHARE) {
+        bottomNav.classList.add('nav-hidden');
+      }
+
+      tipEl.style.opacity = 0.7;
       setTimeout(() => {
-        tip.style.opacity = 0.2;
+        if (fireworkRunning) tipEl.style.opacity = 0.2;
       }, 12000);
 
-      // 启动烟花
       fireworkRunning = true;
-      animateFire();
+      if (!rafId) animateFire();
       if (!REDUCE_MOTION) startAutoFire();
-      // 先发射第一朵开场烟花
       launchFirework(screenW / 2, screenH * 0.28);
 
-      // 爱心弹窗动画
       runAnimation();
     });
+
+    // ========== 返回首页 / 重置 ==========
+    function resetHome() {
+      runToken++;
+      animationRunning = false;
+
+      fireworkRunning = false;
+      stopAutoFire();
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      particles = [];
+      ctx.clearRect(0, 0, screenW, screenH);
+
+      allPop.forEach(el => el.remove());
+      allPop.length = 0;
+      document.querySelectorAll('.pop').forEach(el => el.remove());
+
+      finalCardEl.classList.remove('show');
+      finalCardEl.style.transition = 'none';
+      finalCardEl.style.opacity = '0';
+      finalCardEl.style.transform = 'translate(-50%,-50%) scale(0.7)';
+      finalCardEl.innerText = '';
+      requestAnimationFrame(() => {
+        finalCardEl.style.transition = '';
+      });
+
+      tipEl.style.opacity = '0';
+      switchPage('page-fire');
+
+      if (consentModal) consentModal.style.display = 'flex';
+
+      // 分享链接进入的访问者始终不显示底部栏
+      if (!IS_FROM_SHARE) {
+        bottomNav.classList.remove('nav-hidden');
+      }
+
+      showToast("已返回首页并重置 ✨");
+    }
+
+    resetHomeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetHome();
+    });
+
     // ========== 2027春节倒计时 ==========
     (function initFestivalCountdown() {
       const timeDom = document.getElementById('nowTime');
       const countDom = document.getElementById('count');
-      // 2027年春节：公历 2027-02-06 00:00:00（本地时间）
       const springFestival = new Date(2027, 1, 6, 0, 0, 0);
       function updateFestival() {
         const now = new Date();
@@ -492,8 +1276,11 @@
     })();
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopAutoFire();
-      else if (fireworkRunning && !REDUCE_MOTION) startAutoFire();
+      if (document.hidden) {
+        stopAutoFire();
+      } else if (fireworkRunning && !REDUCE_MOTION) {
+        startAutoFire();
+      }
     });
   </script>
 </body>
