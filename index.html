@@ -103,13 +103,13 @@
       cursor: pointer;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
-      background: linear-gradient(140deg, rgba(255,255,255,0.20), rgba(255,255,255,0.07));
+      background: linear-gradient(140deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
       backdrop-filter: blur(18px) saturate(160%);
       -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border: 1px solid rgba(255,255,255,0.24);
+      border: 1px solid rgba(255,255,255,0.22);
       box-shadow:
         0 8px 24px rgba(0,0,0,0.30),
-        inset 0 1px 0 rgba(255,255,255,0.36);
+        inset 0 1px 0 rgba(255,255,255,0.34);
       transition: all .28s cubic-bezier(.34,1.56,.64,1);
     }
     .reset-home-btn:hover {
@@ -120,6 +120,73 @@
     }
     .reset-home-btn:active {
       transform: scale(.94);
+    }
+
+    /* =========================================================
+       右上角：背景音乐按钮《雨过后的风景》
+       ========================================================= */
+    .bgm-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10003;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .4px;
+      color: rgba(255,255,255,0.92);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(140deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow:
+        0 8px 24px rgba(0,0,0,0.30),
+        inset 0 1px 0 rgba(255,255,255,0.34);
+      transition: all .28s cubic-bezier(.34,1.56,.64,1);
+    }
+    .bgm-btn:hover {
+      background: rgba(126,232,250,0.22);
+      border-color: rgba(126,232,250,0.55);
+      box-shadow: 0 10px 26px rgba(126,232,250,0.28), inset 0 1px 0 rgba(255,255,255,0.45);
+      transform: translateY(-1px);
+    }
+    .bgm-btn:active {
+      transform: scale(.94);
+    }
+    .bgm-btn .bgm-icon {
+      display: inline-block;
+      font-size: 15px;
+      line-height: 1;
+      transition: transform .3s ease;
+    }
+    .bgm-btn.playing {
+      border-color: rgba(255,154,158,0.60);
+      background: linear-gradient(140deg, rgba(255,154,158,0.24), rgba(126,232,250,0.12));
+      box-shadow:
+        0 10px 26px rgba(255,105,180,0.30),
+        inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .bgm-btn.playing .bgm-icon {
+      animation: bgmSpin 2.8s linear infinite;
+    }
+    @keyframes bgmSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    body.dev-active .bgm-btn {
+      background: rgba(10, 30, 48, 0.30);
+      border-color: rgba(126,232,250,0.35);
+      color: #eaf6ff;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
 
     /* 用户确认弹窗 */
@@ -249,10 +316,11 @@
     @media (prefers-reduced-motion: reduce) {
       .pop { animation: none; }
       .final-name-card{transition:none;}
+      .bgm-btn.playing .bgm-icon { animation: none; }
     }
 
     /* =========================================================
-       ✨ 液态玻璃 胶囊底部导航
+       ✨ 液态玻璃 胶囊底部导航（默认样式）
        ========================================================= */
     .bottom-nav {
       position: fixed;
@@ -267,22 +335,25 @@
       max-width: calc(100vw - 20px);
       gap: 6px;
       padding: 8px;
-      z-index: 10001; /* 高于确认弹窗，重置后依然可点 */
+      z-index: 10001;
       border-radius: 999px;
       white-space: nowrap;
-      background: linear-gradient(140deg, rgba(255,255,255,0.20), rgba(255,255,255,0.06));
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(255,255,255,0.22);
+      background: linear-gradient(140deg, rgba(255,255,255,0.10), rgba(255,255,255,0.025));
+      backdrop-filter: blur(10px) saturate(125%);
+      -webkit-backdrop-filter: blur(10px) saturate(125%);
+      border: 1px solid rgba(255,255,255,0.13);
       box-shadow:
-        0 14px 44px rgba(0,0,0,0.42),
-        0 0 0 1px rgba(255,255,255,0.05),
-        inset 0 1px 0 rgba(255,255,255,0.38),
-        inset 0 -1px 0 rgba(255,255,255,0.08);
+        0 10px 30px rgba(0,0,0,0.28),
+        0 0 0 1px rgba(255,255,255,0.03),
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        inset 0 -1px 0 rgba(255,255,255,0.05);
       transition:
         transform .48s cubic-bezier(.22,.61,.36,1),
         opacity .42s ease,
-        box-shadow .4s ease;
+        box-shadow .4s ease,
+        background .4s ease,
+        border-color .4s ease,
+        padding .4s ease;
     }
     /* 分享链接进入：直接不显示底部栏 */
     html.share-entry-pre .bottom-nav {
@@ -294,14 +365,15 @@
       opacity: 0;
       pointer-events: none;
     }
-    /* 顶部高光弧 */
+    /* 顶部高光弧（减弱） */
     .bottom-nav::before {
       content: '';
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background: radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,0.28), transparent 62%);
+      background: radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,0.15), transparent 62%);
       pointer-events: none;
+      transition: opacity .4s ease;
     }
     .nav-item {
       position: relative;
@@ -314,7 +386,7 @@
       gap: 6px;
       padding: 11px 20px;
       border-radius: 999px;
-      color: rgba(255,255,255,0.68);
+      color: rgba(255,255,255,0.78);
       font-size: 14px;
       font-weight: 600;
       letter-spacing: 1px;
@@ -323,7 +395,8 @@
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       transition: color .35s ease, background .35s ease,
-                  box-shadow .35s ease, transform .35s cubic-bezier(.34,1.56,.64,1);
+                  box-shadow .35s ease, transform .35s cubic-bezier(.34,1.56,.64,1),
+                  text-shadow .35s ease;
     }
     .nav-item .nav-icon {
       font-size: 18px;
@@ -340,30 +413,78 @@
       writing-mode: horizontal-tb;
     }
     .nav-item:hover {
-      color: rgba(255,255,255,0.95);
-      background: rgba(255,255,255,0.10);
+      color: rgba(255,255,255,0.98);
+      background: rgba(255,255,255,0.07);
     }
     .nav-item:active {
       transform: scale(0.95);
     }
     .nav-item.active {
       color: #fff;
-      background: linear-gradient(135deg, rgba(255,154,158,0.92), rgba(255,105,180,0.74));
+      background: linear-gradient(135deg, rgba(255,154,158,0.72), rgba(255,105,180,0.52));
       box-shadow:
-        0 8px 24px rgba(255,105,180,0.45),
-        inset 0 1px 0 rgba(255,255,255,0.55),
-        inset 0 -1px 0 rgba(0,0,0,0.08);
+        0 6px 18px rgba(255,105,180,0.32),
+        inset 0 1px 0 rgba(255,255,255,0.42),
+        inset 0 -1px 0 rgba(0,0,0,0.06);
       text-shadow: 0 1px 6px rgba(180,20,90,0.35);
     }
     .nav-item.active .nav-icon {
       transform: scale(1.16) translateY(-1px);
       filter: grayscale(0) drop-shadow(0 2px 6px rgba(255,255,255,0.5));
     }
+
+    /* =========================================================
+       👨‍💻 开发者页面激活时：底部导航栏极简纯文字模式
+       ========================================================= */
+    body.dev-active .bottom-nav {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      padding: 4px !important;
+      gap: 2px;
+    }
+    body.dev-active .bottom-nav::before {
+      opacity: 0;
+      display: none;
+    }
+    body.dev-active .nav-item {
+      background: transparent !important;
+      box-shadow: none !important;
+      color: rgba(255,255,255,0.88) !important;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.85), 0 0 16px rgba(0,0,0,0.55);
+    }
+    body.dev-active .nav-item:hover {
+      background: transparent !important;
+      color: #fff !important;
+    }
+    body.dev-active .nav-item.active {
+      background: transparent !important;
+      box-shadow: none !important;
+      color: #fff !important;
+      text-shadow:
+        0 0 14px rgba(255,154,158,0.95),
+        0 0 26px rgba(255,105,180,0.6),
+        0 1px 6px rgba(0,0,0,0.85);
+    }
+    body.dev-active .nav-item .nav-icon {
+      filter: grayscale(0) drop-shadow(0 1px 5px rgba(0,0,0,0.85)) !important;
+    }
+    body.dev-active .nav-item.active .nav-icon {
+      filter: grayscale(0) drop-shadow(0 0 10px rgba(255,154,158,0.85)) drop-shadow(0 1px 5px rgba(0,0,0,0.8)) !important;
+    }
+
     @media (max-width: 380px) {
       .bottom-nav { bottom: 18px; padding: 6px; gap: 4px; }
       .nav-item { padding: 10px 15px; font-size: 13px; gap: 5px; }
       .nav-item .nav-icon { font-size: 16px; }
       .reset-home-btn { top: 12px; left: 12px; padding: 8px 12px; font-size: 12px; }
+      .bgm-btn { top: 12px; right: 12px; padding: 8px 10px; font-size: 11px; gap: 4px; }
+      body.dev-active .bottom-nav { padding: 2px !important; }
+    }
+    @media (max-width: 350px) {
+      .bgm-btn .bgm-text { display: none; }
     }
 
     /* =========================================================
@@ -685,11 +806,302 @@
       .page.active, .share-card, .petal, .btn-main::after { animation: none; }
       .bottom-nav { transition: none; }
     }
+
+    /* =========================================================
+       👨‍💻 第三个页面：开发者主页（雪夜圣诞树风格）
+       ========================================================= */
+    #page-dev{
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: auto;
+      height: auto;
+      overflow: auto;
+      z-index: 10;
+      background:
+        radial-gradient(120% 80% at 50% 0%, rgba(30,64,102,.55), transparent 62%),
+        linear-gradient(180deg, #0a1420 0%, #0e2035 46%, #123049 100%);
+    }
+
+    /* 雪花画布 */
+    #snowCanvas{
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* 圣诞树场景（背景） */
+    .xmas-scene{
+      position: fixed;
+      top: 0; right: 0; bottom: 0; left: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .xmas-ground{
+      position: absolute;
+      left: -12%;
+      right: -12%;
+      bottom: -60px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 100%, rgba(200,236,255,.22), transparent 70%);
+    }
+    /* 圣诞树（SVG 绘制，轮廓清晰） */
+    .xmas-tree{
+      position: absolute;
+      left: 50%;
+      bottom: 46px;
+      transform: translateX(-50%);
+      width: min(340px, 66vw);
+      opacity: .68;
+      filter: drop-shadow(0 0 28px rgba(80,220,160,.30));
+    }
+    .xmas-tree svg{
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    /* 树顶星星闪烁 */
+    .tree-star-svg{
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: starTwinkle 2.6s ease-in-out infinite;
+    }
+    @keyframes starTwinkle{
+      0%, 100% { opacity: .78; transform: scale(1) rotate(0deg); }
+      50%      { opacity: 1;   transform: scale(1.18) rotate(9deg); }
+    }
+    /* 装饰球闪烁 */
+    .ornament{
+      animation: ornTwinkle 3.4s ease-in-out infinite;
+    }
+    .ornament.o2, .ornament.o5, .ornament.o8{ animation-delay: .8s; }
+    .ornament.o3, .ornament.o6, .ornament.o9{ animation-delay: 1.6s; }
+    @keyframes ornTwinkle{
+      0%, 100% { opacity: 1; }
+      50%      { opacity: .45; }
+    }
+
+    /* 内容容器 */
+    .dev-wrap{
+      position: relative;
+      z-index: 2;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 76px 18px 120px;
+    }
+
+    /* 去掉大块液态玻璃，只保留透明容器包裹文字/头像 */
+    .dev-card{
+      width: min(480px, 100%);
+      padding: 8px 10px;
+      border-radius: 0;
+      text-align: center;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: none;
+      box-shadow: none;
+      animation: cardIn .75s cubic-bezier(.22,.61,.36,1) both;
+    }
+
+    /* 头像 */
+    .dev-avatar-ring{
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,.55));
+    }
+    .dev-avatar-ring::before{
+      content: '';
+      position: absolute;
+      top: -4px; right: -4px; bottom: -4px; left: -4px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #7ee8fa, #ff9a9e, #b892ff, #7ee8fa);
+      filter: blur(2px);
+      opacity: .85;
+      animation: spinRing 8s linear infinite;
+    }
+    @keyframes spinRing{ to { transform: rotate(360deg); } }
+    .dev-avatar{
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #0d1b2a;
+      border: 3px solid rgba(255,255,255,.86);
+      box-shadow: 0 10px 28px rgba(0,0,0,.55);
+    }
+    .dev-avatar-fallback{
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      z-index: 1;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      background: linear-gradient(135deg, #1b3a54, #0d2137);
+      border: 3px solid rgba(255,255,255,.86);
+    }
+    .dev-avatar-ring.fallback .dev-avatar-fallback{ display: flex; }
+    .dev-avatar-ring.fallback .dev-avatar{ display: none; }
+
+    .dev-name{
+      margin-top: 18px;
+      font-size: clamp(22px, 5.8vw, 28px);
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #ffffff;
+      text-shadow:
+        0 2px 10px rgba(0,0,0,0.85),
+        0 0 20px rgba(126,232,250,.60);
+    }
+    .dev-role{
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.7;
+      letter-spacing: .6px;
+      color: rgba(225,242,255,.88);
+      text-shadow: 0 1px 8px rgba(0,0,0,0.90);
+    }
+
+    .dev-tags{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .dev-tag{
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: .5px;
+      color: #d6f4ff;
+      background: rgba(10, 30, 48, 0.38);
+      border: 1px solid rgba(126,232,250,.32);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    /* 信息行去掉大块玻璃底色，只留文字与细分隔线 */
+    .dev-rows{
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .dev-row{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 4px;
+      border-radius: 0;
+      font-size: 13px;
+      letter-spacing: .4px;
+      color: rgba(235,246,255,.92);
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed rgba(255,255,255,.18);
+      text-shadow: 0 1px 6px rgba(0,0,0,0.88);
+      transition: background .28s ease, border-color .28s ease;
+    }
+    .dev-row:last-child{
+      border-bottom: none;
+    }
+    .dev-row:hover{
+      background: rgba(126,232,250,.07);
+      border-color: rgba(126,232,250,.38);
+    }
+    .dev-row b{
+      font-weight: 700;
+      color: #ffffff;
+      word-break: break-all;
+      text-shadow: 0 1px 7px rgba(0,0,0,0.92);
+    }
+    .dev-row-right{
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dev-copy{
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(126,232,250,.42);
+      background: rgba(10, 30, 48, 0.36);
+      color: #d6f4ff;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      letter-spacing: .5px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: all .25s cubic-bezier(.34,1.56,.64,1);
+    }
+    .dev-copy:hover{
+      background: rgba(126,232,250,.28);
+      border-color: rgba(126,232,250,.7);
+      transform: translateY(-1px);
+    }
+    .dev-copy:active{ transform: scale(.94); }
+
+    .dev-foot{
+      margin-top: 18px;
+      font-size: 12px;
+      letter-spacing: .8px;
+      color: rgba(215,235,250,.68);
+      text-shadow: 0 1px 6px rgba(0,0,0,0.88);
+    }
+
+    @media (max-width: 380px){
+      .dev-wrap{ padding: 72px 14px 110px; }
+      .dev-card{ padding: 6px 8px; }
+      .dev-avatar-ring{ width: 96px; height: 96px; }
+      .xmas-tree{ width: min(262px, 68vw); bottom: 40px; }
+    }
+    @media (prefers-reduced-motion: reduce){
+      .dev-card, .dev-avatar-ring::before, .tree-star-svg, .ornament{ animation: none; }
+    }
   </style>
 </head>
 <body>
   <!-- 左上角：返回首页 / 重置 -->
   <button class="reset-home-btn" id="resetHomeBtn" type="button">↺ 返回首页</button>
+
+  <!-- 右上角：背景音乐按钮《雨过后的风景》 -->
+  <button class="bgm-btn" id="bgmBtn" type="button" title="播放/暂停《雨过后的风景》">
+    <span class="bgm-icon" id="bgmIcon">🎵</span>
+    <span class="bgm-text" id="bgmText">雨过后的风景</span>
+  </button>
+
+  <!-- 背景音乐音频 + 本地选择兜底 -->
+  <audio id="bgm" loop preload="auto" src="雨过后的风景.mp3"></audio>
+  <input type="file" id="bgmFileInput" accept="audio/*" style="display:none">
 
   <!-- 最终居中名字卡片 -->
   <div class="final-name-card" id="finalCard"></div>
@@ -755,6 +1167,111 @@
     </div>
   </div>
 
+  <!-- 页面容器3：开发者主页 -->
+  <div class="page" id="page-dev">
+    <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+    <div class="xmas-scene" aria-hidden="true">
+      <div class="xmas-ground"></div>
+      <div class="xmas-tree">
+        <svg viewBox="0 0 200 275" aria-hidden="true">
+          <defs>
+            <linearGradient id="xmasTier1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#57d9a3"/>
+              <stop offset="1" stop-color="#23905f"/>
+            </linearGradient>
+            <linearGradient id="xmasTier2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#43bd85"/>
+              <stop offset="1" stop-color="#1d7a52"/>
+            </linearGradient>
+            <linearGradient id="xmasTier3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#35a374"/>
+              <stop offset="1" stop-color="#166845"/>
+            </linearGradient>
+            <linearGradient id="xmasTrunk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5a3f2c"/>
+              <stop offset="1" stop-color="#2e1d12"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 树顶星星 -->
+          <polygon class="tree-star-svg"
+            points="100,4 105.9,21.9 124.7,22 109.5,33.1 115.3,51 100,40 84.7,51 90.5,33.1 75.3,22 94.1,21.9"
+            fill="#ffd666"/>
+
+          <!-- 三层树冠 -->
+          <polygon points="100,45 135,130 65,130" fill="url(#xmasTier1)"/>
+          <polygon points="100,95 152,185 48,185" fill="url(#xmasTier2)"/>
+          <polygon points="100,150 172,235 28,235" fill="url(#xmasTier3)"/>
+
+          <!-- 树干 -->
+          <rect x="86" y="235" width="28" height="34" rx="4" fill="url(#xmasTrunk)"/>
+
+          <!-- 装饰球 -->
+          <circle class="ornament o1" cx="82"  cy="108" r="4.5" fill="#ff6b8a"/>
+          <circle class="ornament o2" cx="118" cy="116" r="4.5" fill="#7ee8fa"/>
+          <circle class="ornament o3" cx="72"  cy="155" r="5"   fill="#ffd666"/>
+          <circle class="ornament o4" cx="128" cy="162" r="5"   fill="#ff6b8a"/>
+          <circle class="ornament o5" cx="100" cy="172" r="4.5" fill="#7ee8fa"/>
+          <circle class="ornament o6" cx="56"  cy="208" r="5.5" fill="#ffd666"/>
+          <circle class="ornament o7" cx="144" cy="214" r="5.5" fill="#ff6b8a"/>
+          <circle class="ornament o8" cx="96"  cy="200" r="5"   fill="#ffffff"/>
+          <circle class="ornament o9" cx="116" cy="222" r="5"   fill="#7ee8fa"/>
+
+          <!-- 零星雪点 -->
+          <circle cx="90"  cy="75"  r="2"   fill="#ffffff" opacity=".70"/>
+          <circle cx="112" cy="90"  r="2"   fill="#ffffff" opacity=".60"/>
+          <circle cx="70"  cy="125" r="2"   fill="#ffffff" opacity=".55"/>
+          <circle cx="132" cy="145" r="2"   fill="#ffffff" opacity=".60"/>
+          <circle cx="60"  cy="188" r="2.2" fill="#ffffff" opacity=".50"/>
+          <circle cx="150" cy="200" r="2.2" fill="#ffffff" opacity=".50"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="dev-wrap">
+      <div class="dev-card">
+        <div class="dev-avatar-ring" id="devAvatarRing">
+          <img class="dev-avatar" id="devAvatar"
+               src="https://q1.qlogo.cn/g?b=qq&amp;nk=3538638569&amp;s=640"
+               alt="开发者QQ头像" referrerpolicy="no-referrer" loading="lazy">
+          <div class="dev-avatar-fallback">🌸</div>
+        </div>
+
+        <h2 class="dev-name">云风</h2>
+        <p class="dev-role">前端 / 全栈 · 热爱代码与光影</p>
+
+        <div class="dev-tags">
+          <span class="dev-tag">HTML5</span>
+          <span class="dev-tag">CSS3</span>
+          <span class="dev-tag">JavaScript</span>
+          <span class="dev-tag">Canvas</span>
+          <span class="dev-tag">UI 动效</span>
+        </div>
+
+        <div class="dev-rows">
+          <div class="dev-row">
+            <span>🐧 QQ</span>
+            <span class="dev-row-right">
+              <b>3538638569</b>
+              <button class="dev-copy" id="copyQQBtn" type="button">复制</button>
+            </span>
+          </div>
+          <div class="dev-row">
+            <span>🌐 站点</span>
+            <b>llifco.hkysoios.xyz</b>
+          </div>
+          <div class="dev-row">
+            <span>💡 状态</span>
+            <b>持续优化中…</b>
+          </div>
+        </div>
+
+        <p class="dev-foot">— 感谢每一次相遇 · Merry Christmas —</p>
+      </div>
+    </div>
+  </div>
+
   <!-- 底部悬浮液态玻璃导航胶囊 -->
   <div class="bottom-nav" id="bottomNav">
     <div class="nav-item active" data-page="page-fire">
@@ -765,6 +1282,10 @@
       <span class="nav-icon">🎁</span>
       <span class="nav-label">祝福分享</span>
     </div>
+    <div class="nav-item" data-page="page-dev">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">开发者</span>
+    </div>
   </div>
 
   <script>
@@ -774,6 +1295,104 @@
     const consentModal = document.querySelector('.consent-modal');
     const tipEl = document.getElementById('tip');
     const finalCardEl = document.getElementById('finalCard');
+
+    // ========== 《雨过后的风景》背景音乐控制 ==========
+    const bgm = document.getElementById('bgm');
+    const bgmBtn = document.getElementById('bgmBtn');
+    const bgmFileInput = document.getElementById('bgmFileInput');
+    let bgmMissing = false;
+    let bgmUserPicked = false;
+
+    function updateBgmBtn() {
+      if (!bgm || !bgmBtn) return;
+      const playing = !bgm.paused && !bgm.ended && bgm.readyState >= 2;
+      bgmBtn.classList.toggle('playing', playing);
+      const icon = document.getElementById('bgmIcon');
+      if (icon) icon.textContent = playing ? '💿' : '🎵';
+    }
+
+    function tryPlayBGM() {
+      if (!bgm) return Promise.resolve(false);
+      bgm.volume = 0.65;
+      const p = bgm.play();
+      if (p && typeof p.then === 'function') {
+        return p.then(() => {
+          bgmMissing = false;
+          updateBgmBtn();
+          return true;
+        }).catch(() => {
+          updateBgmBtn();
+          return false;
+        });
+      }
+      updateBgmBtn();
+      return Promise.resolve(true);
+    }
+
+    if (bgm) {
+      bgm.addEventListener('error', () => {
+        if (!bgmUserPicked) {
+          bgmMissing = true;
+          updateBgmBtn();
+        }
+      });
+      bgm.addEventListener('playing', updateBgmBtn);
+      bgm.addEventListener('pause', updateBgmBtn);
+      bgm.addEventListener('ended', updateBgmBtn);
+    }
+
+    if (bgmBtn) {
+      bgmBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!bgm) return;
+
+        // 如果没找到默认的 雨过后的风景.mp3，则让用户选本地音频
+        if (bgmMissing || (bgm.error && !bgmUserPicked)) {
+          bgmFileInput.click();
+          return;
+        }
+
+        // 正在播放 -> 暂停
+        if (!bgm.paused && !bgm.ended) {
+          bgm.pause();
+          updateBgmBtn();
+          showToast('已暂停《雨过后的风景》');
+          return;
+        }
+
+        // 尝试播放；失败则打开文件选择
+        tryPlayBGM().then((ok) => {
+          if (!ok) {
+            if (bgm.error) {
+              bgmFileInput.click();
+            } else {
+              showToast('请再点一次音乐按钮播放《雨过后的风景》', 'warn');
+            }
+          } else {
+            showToast('正在播放《雨过后的风景》🎵');
+          }
+        });
+      });
+    }
+
+    if (bgmFileInput) {
+      bgmFileInput.addEventListener('change', () => {
+        const file = bgmFileInput.files && bgmFileInput.files[0];
+        if (!file || !bgm) return;
+        bgmUserPicked = true;
+        bgmMissing = false;
+        const url = URL.createObjectURL(file);
+        bgm.src = url;
+        bgm.load();
+        tryPlayBGM().then((ok) => {
+          if (ok) {
+            showToast('已载入并播放：' + file.name.replace(/\.[^.]+$/, ''));
+          } else {
+            showToast('音频已载入，请再点一次播放按钮', 'warn');
+          }
+        });
+      });
+    }
 
     // ========== 分享链接识别 ==========
     const hashRaw = location.hash.slice(1);
@@ -804,6 +1423,14 @@
         target.style.animation = 'none';
         void target.offsetWidth;
         target.style.animation = '';
+      }
+      // 开发者页面激活时，底部导航栏变为极简文字模式
+      document.body.classList.toggle('dev-active', targetPageId === 'page-dev');
+      // 第三页雪花：切到开发者主页时开始，离开时停止
+      if (targetPageId === 'page-dev') {
+        startSnow();
+      } else {
+        stopSnow();
       }
     }
 
@@ -1064,22 +1691,24 @@
     function isInteractiveTarget(target) {
       if (!target || !target.closest) return false;
       return !!target.closest(
-        '.consent-modal, .bottom-nav, .reset-home-btn, button, input, .share-card'
+        '.consent-modal, .bottom-nav, .reset-home-btn, .bgm-btn, button, input, .share-card, .dev-card'
       );
     }
-    function isSharePageActive() {
-      return document.getElementById('page-share').classList.contains('active');
+    // 只有"烟花页"处于激活状态时才允许点击放烟花
+    function isNonFirePageActive() {
+      return document.getElementById('page-share').classList.contains('active')
+          || document.getElementById('page-dev').classList.contains('active');
     }
 
     window.addEventListener('click', (e) => {
       if (!fireworkRunning || isInteractiveTarget(e.target)) return;
-      if (isSharePageActive()) return;
+      if (isNonFirePageActive()) return;
       launchFirework(e.clientX, e.clientY);
     });
 
     window.addEventListener('touchstart', (e) => {
       if (!fireworkRunning || isInteractiveTarget(e.target)) return;
-      if (isSharePageActive()) return;
+      if (isNonFirePageActive()) return;
       const t = e.touches[0];
       if (!t) return;
       launchFirework(t.clientX, t.clientY);
@@ -1188,6 +1817,11 @@
     document.getElementById('startBtn').addEventListener('click', () => {
       if (consentModal) consentModal.style.display = 'none';
 
+      // 用户点击后顺带尝试开启《雨过后的风景》
+      if (!bgmUserPicked && !bgmMissing) {
+        tryPlayBGM().catch(() => {});
+      }
+
       // 非分享链接才隐藏底部栏；分享链接本身就没有底部栏
       if (!IS_FROM_SHARE) {
         bottomNav.classList.add('nav-hidden');
@@ -1282,6 +1916,143 @@
         startAutoFire();
       }
     });
+
+    /* =========================================================
+       ❄️ 第三个页面：开发者主页专用逻辑（雪花 / 头像 / 复制QQ）
+       ========================================================= */
+    const snowCanvas = document.getElementById('snowCanvas');
+    const sctx = snowCanvas ? snowCanvas.getContext('2d') : null;
+    const SNOW_REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let snowFlakes = [];
+    let snowRaf = null;
+    let snowRunning = false;
+    let snowW = 0;
+    let snowH = 0;
+
+    function resizeSnow() {
+      if (!snowCanvas || !sctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      snowW = window.innerWidth;
+      snowH = window.innerHeight;
+      snowCanvas.width = Math.round(snowW * dpr);
+      snowCanvas.height = Math.round(snowH * dpr);
+      snowCanvas.style.width = snowW + 'px';
+      snowCanvas.style.height = snowH + 'px';
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initSnowFlakes() {
+      const count = Math.max(55, Math.min(160, Math.round(snowW / 9)));
+      snowFlakes = [];
+      for (let i = 0; i < count; i++) {
+        snowFlakes.push({
+          x: Math.random() * snowW,
+          y: Math.random() * snowH,
+          r: Math.random() * 2 + 0.7,
+          vy: Math.random() * 0.7 + 0.35,
+          vx: Math.random() * 0.4 - 0.2,
+          phase: Math.random() * Math.PI * 2,
+          sway: Math.random() * 0.6 + 0.3,
+          alpha: Math.random() * 0.45 + 0.35
+        });
+      }
+    }
+
+    function paintSnowFrame() {
+      if (!sctx) return;
+      sctx.clearRect(0, 0, snowW, snowH);
+      for (let i = 0; i < snowFlakes.length; i++) {
+        const f = snowFlakes[i];
+        f.phase += 0.012;
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.phase) * f.sway * 0.4;
+        if (f.y - f.r > snowH) { f.y = -f.r * 2; f.x = Math.random() * snowW; }
+        if (f.x < -f.r * 2) f.x = snowW + f.r;
+        if (f.x > snowW + f.r * 2) f.x = -f.r;
+        sctx.beginPath();
+        sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        sctx.fillStyle = 'rgba(255,255,255,' + f.alpha.toFixed(3) + ')';
+        sctx.fill();
+      }
+    }
+
+    function snowLoop() {
+      if (!snowRunning) return;
+      paintSnowFrame();
+      snowRaf = requestAnimationFrame(snowLoop);
+    }
+
+    function startSnow() {
+      if (!snowCanvas || !sctx || snowRunning) return;
+      snowRunning = true;
+      resizeSnow();
+      initSnowFlakes();
+      if (SNOW_REDUCE) {
+        paintSnowFrame(); // 静态渲染一帧
+        return;
+      }
+      if (snowRaf) cancelAnimationFrame(snowRaf);
+      snowRaf = requestAnimationFrame(snowLoop);
+    }
+
+    function stopSnow() {
+      snowRunning = false;
+      if (snowRaf) {
+        cancelAnimationFrame(snowRaf);
+        snowRaf = null;
+      }
+      if (sctx) sctx.clearRect(0, 0, snowW, snowH);
+    }
+
+    window.addEventListener('resize', () => {
+      if (snowRunning) {
+        resizeSnow();
+        initSnowFlakes();
+        if (SNOW_REDUCE) paintSnowFrame();
+      }
+    });
+
+    // 头像加载失败时的降级展示
+    const devAvatar = document.getElementById('devAvatar');
+    const devAvatarRing = document.getElementById('devAvatarRing');
+    if (devAvatar && devAvatarRing) {
+      devAvatar.addEventListener('error', () => {
+        devAvatarRing.classList.add('fallback');
+      });
+      if (devAvatar.complete && devAvatar.naturalWidth === 0) {
+        devAvatarRing.classList.add('fallback');
+      }
+    }
+
+    // 复制 QQ 号
+    const copyQQBtn = document.getElementById('copyQQBtn');
+    if (copyQQBtn) {
+      copyQQBtn.addEventListener('click', () => {
+        const qq = '3538638569';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(qq)
+            .then(() => showToast('QQ 号已复制：' + qq))
+            .catch(() => manualCopyQQ(qq));
+        } else {
+          manualCopyQQ(qq);
+        }
+      });
+    }
+    function manualCopyQQ(qq) {
+      const ta = document.createElement('textarea');
+      ta.value = qq;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('QQ 号已复制：' + qq);
+      } catch (e) {
+        showToast('复制失败，请手动长按复制', 'warn');
+      }
+      document.body.removeChild(ta);
+    }
   </script>
 </body>
 </html>
